@@ -1,0 +1,13 @@
+# Simulation artifacts
+*.vcd
+*.out
+sim.out
+*.hex
+work/
+*.jou
+*.log
+xsim.dir/
+.Xil/
+*.wdb
+*.pb
+__pycache__/

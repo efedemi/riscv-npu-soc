@@ -1,0 +1,20 @@
+name: sim
+on: [push, pull_request]
+
+jobs:
+  icarus:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Icarus Verilog
+        run: sudo apt-get update && sudo apt-get install -y iverilog
+      - name: Re-assemble firmware (sanity check the toolchain)
+        run: |
+          python3 tools/assemble.py firmware/firmware.s > /tmp/fw.hex
+          echo "assembled $(wc -l < /tmp/fw.hex) instructions"
+      - name: Compile
+        run: iverilog -g2012 -o sim.out rtl/rv32i_core.sv rtl/systolic_mm.sv rtl/npu_periph.sv rtl/soc_top.sv tb/soc_tb.sv
+      - name: Run self-checking testbench
+        run: |
+          vvp sim.out | tee sim.log
+          grep -q "ALL TESTS PASSED" sim.log
